@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Tank & Consumption Manager | Real Analysis Digital Artifact</title>
+<style>
+:root{--bg:#071326;--panel:#102442;--panel2:#142e50;--text:#f2f7ff;--muted:#a9bdd5;--cyan:#65d9ee;--blue:#45b9ef;--green:#52d6a4;--orange:#ffc16d;--red:#ff8585;--line:#29486a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#17375e 0,#071326 48%);color:var(--text);font:15px/1.58 system-ui,Segoe UI,Arial,sans-serif}
+.app{display:flex;min-height:100vh}nav{width:250px;flex:none;background:#061024;border-right:1px solid #203c60;position:sticky;top:0;height:100vh;overflow:auto;padding:18px 12px}
+nav h1{font-size:17px;color:var(--cyan);margin:4px 8px}nav .sub{font-size:11px;color:var(--muted);margin:0 8px 15px}
+nav button{width:100%;display:block;text-align:left;background:transparent;border:0;color:var(--muted);padding:10px 12px;border-radius:10px;margin:3px 0;cursor:pointer;font-size:14px}
+nav button:hover,nav button.on{background:#18385f;color:white}main{width:100%;max-width:1450px;min-width:0;padding:24px}
+.sec{display:none}.sec.on{display:block}h2{font-size:27px;line-height:1.25;margin:0 0 5px}h3{margin:12px 0 7px}h4{margin:10px 0 5px;color:var(--cyan)}p.subtle{color:var(--muted);margin:0 0 18px}
+.card{background:linear-gradient(145deg,rgba(19,44,78,.97),rgba(11,29,55,.98));border:1px solid var(--line);border-radius:16px;padding:17px;margin:0 0 16px;box-shadow:0 10px 28px #02081735}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#164d72,#183c69 60%,#27346c)}.hero>div:first-child{flex:1;min-width:230px}.hero h2{font-size:30px}.hero p{color:#e0f0ff;max-width:800px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stat b{display:block;font-size:25px;overflow-wrap:anywhere}.stat span,.small{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 15px;background:linear-gradient(90deg,#168fca,#31b8c8);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#28496f}.btn.ghost{background:#18395c;border:1px solid #41688e}.btn:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;background:#081a35;border:1px solid #3c628d;border-radius:9px;padding:10px;color:white;font:inherit;min-width:0}input:focus,select:focus,button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;background:#174e4b;color:#8af0ce;font-size:12px;font-weight:700}.note{padding:13px;border-radius:10px;background:#091b35;border-left:3px solid var(--blue);margin-top:12px;overflow-wrap:anywhere}.formula{padding:11px;background:#17385d;border-radius:9px;color:#a1eff5;font-weight:700;overflow-wrap:anywhere;margin:8px 0}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.concept{background:#091b35;border:1px solid #29496e;border-radius:13px;padding:14px}.concept h3{margin:7px 0}.concept p{margin:6px 0}
+.table-wrap{overflow:auto;border:1px solid #29496e;border-radius:10px;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid #29496e;text-align:right;white-space:nowrap}th{color:var(--cyan);background:#0a1b36}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}.step-row td{text-align:left!important;white-space:normal;background:#091a33;color:#d9eaff;line-height:1.7}
+.expand{border:1px solid #47749b;background:#17395e;color:#dff8ff;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700}.chart-box{height:270px;max-height:270px;background:#091a34;border-radius:12px;padding:8px;margin-top:10px}.chart-box canvas{width:100%!important;height:100%!important}
+.tank-wrap{display:flex;gap:26px;align-items:center;flex-wrap:wrap}.tank{width:150px;height:255px;border:5px solid #a7d9ef;border-top:0;border-radius:0 0 20px 20px;position:relative;overflow:hidden;background:#09182d}.water{position:absolute;bottom:0;left:0;width:100%;height:50%;background:linear-gradient(180deg,#51d8f0,#0878bf);transition:height .35s}.tank-mark{position:absolute;right:-42px;top:3px;height:calc(100% - 6px);display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:11px}
+.quiz-q{padding:13px 0;border-bottom:1px solid var(--line)}.quiz-q label{color:var(--text);font-size:14px}.quiz-q input{width:auto;margin-right:8px}.slide{min-height:230px;font-size:17px}.slide h2{color:var(--cyan);font-size:29px}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#173c61;color:#bdeeff;margin:3px}.muted{color:var(--muted)}.success{color:var(--green)}.warn{color:var(--orange)}
+@media(max-width:850px){.app{display:block}nav{width:100%;height:auto;position:sticky;z-index:20;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}nav h1,nav .sub{display:none}nav button{white-space:nowrap;width:auto;flex:none;padding:9px 12px}main{padding:14px}}
+@media(max-width:520px){main{padding:10px}.card{padding:13px;border-radius:12px}.hero h2{font-size:23px}.form{grid-template-columns:1fr 1fr;gap:9px}.tank{width:120px;height:210px}.concept-grid{grid-template-columns:1fr}.chart-box{height:230px}table{font-size:12px}th,td{padding:7px 8px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+<nav>
+<h1>💧 WATER TANK LAB</h1><p class="sub">REAL ANALYSIS DIGITAL ARTIFACT</p>
+<button class="on" data-page="dash">🏠 Dashboard</button>
+<button data-page="sim">🚰 Tank Simulator</button>
+<button data-page="functions">📈 Function Explorer</button>
+<button data-page="math">📘 Real Analysis Concepts</button>
+<button data-page="cons">🏡 Household Consumption</button>
+<button data-page="riemann">▥ Riemann Sum Lab</button>
+<button data-page="exp">🧪 Worked Experiments</button>
+<button data-page="quiz">📝 Quiz</button>
+<button data-page="docs">📄 Documentation</button>
+<button data-page="pres">🎓 Presentation</button>
+</nav>
+<main>
+<section id="dash" class="sec on">
+<div class="card hero"><div><span class="pill">MATHEMATICS • REAL ANALYSIS</span><h2>Water Tank &amp; Consumption Manager</h2><p>This interactive digital artifact uses a familiar water-tank problem to explain how quantities change over time. Students can change the values, see every calculation, inspect graphs, and connect the results with functions, limits, continuity, derivatives, boundedness, sequences and Riemann sums.</p><button class="btn" data-go="sim">Start learning →</button></div><div style="font-size:82px">🚰💧</div></div>
+<div class="grid">
+<div class="card stat"><b id="dLevel">500 L</b><span>Stored water at selected time</span></div><div class="card stat"><b id="dPercent">50%</b><span>Tank capacity used</span></div><div class="card stat"><b id="dRate">+20 L/min</b><span>Current stored-water rate</span></div><div class="card stat"><b id="dStatus">Ready</b><span>Tank status</span></div>
+</div>
+<div class="card"><h3>What problem does this project solve?</h3><p>A household or building needs to understand how much water remains in a tank while water enters and people use it. The model estimates stored water, the time when the tank becomes full or empty, overflow, and unmet demand.</p><div class="grid"><div><b>Input</b><p class="small">Capacity, starting water, inflow, outflow and time.</p></div><div><b>Process</b><p class="small">A mathematical function calculates the net change and applies physical limits.</p></div><div><b>Output</b><p class="small">Water amount, event time, overflow, unmet demand, table and graph.</p></div></div></div>
+<div class="card"><h3>Main mathematical model</h3><div class="formula">W*(t) = W₀ + (rᵢ − rₒ)t</div><p><b>W₀</b> = starting water, <b>rᵢ</b> = inflow rate, <b>rₒ</b> = requested outflow rate, and <b>t</b> = elapsed time. The star means this is the unconstrained mathematical amount before applying the tank's physical limits.</p><div class="formula">W(t) = min(K, max(0, W*(t)))</div><p>Here K is tank capacity. Stored water cannot be below zero or above capacity. Excess inflow is overflow; demand that cannot be supplied is unmet demand.</p></div>
+<div class="card"><h3>How to use this artifact</h3><ol><li>Start with the Tank Simulator and change the values.</li><li>Read the short table first. Press a <b>＋ Show steps</b> button only when you want to see the detailed arithmetic.</li><li>Open Function Explorer to change a function and study its graph, values, limits and derivative.</li><li>Use the concept cards, Riemann Sum Lab and worked experiments to strengthen your understanding.</li><li>Finish with the quiz and presentation.</li></ol></div>
+</section>
+
+<section id="sim" class="sec">
+<h2>Interactive Tank Simulator</h2><p class="subtle">All input values can be changed. Calculate to update the tank, graph and table. The table stays simple until you open a row's calculation.</p>
+<div class="card"><h3>Step 1 — Enter your tank information</h3><div class="form">
+<div><label for="capacity">Tank capacity K (litres)</label><input id="capacity" type="number" min="0.001" step="any" value="1000"></div>
+<div><label for="initial">Starting water W₀ (litres)</label><input id="initial" type="number" min="0" step="any" value="500"></div>
+<div><label for="inflow">Inflow rate rᵢ (L/min)</label><input id="inflow" type="number" min="0" step="any" value="30"></div>
+<div><label for="outflow">Requested outflow rₒ (L/min)</label><input id="outflow" type="number" min="0" step="any" value="10"></div>
+<div><label for="time">Total time (minutes)</label><input id="time" type="number" min="0" step="any" value="10"></div>
+<div><label for="steps">Number of time intervals (1–50)</label><input id="steps" type="number" min="1" max="50" step="1" value="10"></div>
+</div><div class="row"><button class="btn" id="calculate">Calculate tank result</button><button class="btn secondary" id="animate">▶ Run simulation</button><button class="btn secondary" id="pauseSim" disabled>Ⅱ Pause</button><button class="btn ghost" id="reset">Reset example</button></div><div id="simResult" class="note">Enter values and press Calculate tank result.</div></div>
+<div class="card"><h3>Step 2 — See the tank</h3><div class="tank-wrap"><div style="position:relative"><div class="tank"><div id="water" class="water" style="height:50%"></div></div><div class="tank-mark"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div></div><div><h2 id="tankLitres">500 L</h2><p id="tankPercent" class="small">50% of total capacity</p><p class="small">The blue part represents the stored water. Its height changes when you calculate or run the simulation.</p></div></div></div>
+<div class="card"><h3>Step 3 — Water-level graph</h3><p class="small">The horizontal axis shows time. The vertical axis shows stored water. The orange point marks the exact full or empty event, if it occurs.</p><div class="chart-box"><canvas id="waterChart"></canvas></div></div>
+<div class="card"><h3>Step 4 — Calculation table (simple view)</h3><p class="small">Each row is one calculation interval. Press ＋ Show steps to see the starting water, incoming water, requested use, net change and boundary calculation.</p><div class="table-wrap"><table id="simTable"><thead><tr><th>Time interval (min)</th><th>Start stored (L)</th><th>Inflow added (L)</th><th>Requested use (L)</th><th>End stored (L)</th><th>Overflow this step (L)</th><th>Unmet this step (L)</th><th>Working</th></tr></thead><tbody></tbody></table></div><div class="note"><b>How to read:</b> Each row covers one time interval. Inflow added and requested use are volumes during that interval (rate × time). Stored water is the amount physically inside the tank. Overflow and unmet demand are calculated separately for each interval; the expanded working also shows the running totals.</div></div>
+</section>
+
+<section id="functions" class="sec">
+<h2>Function Explorer — change a function yourself</h2><p class="subtle">Choose a function, edit its parameters and investigate any time c. Each function has its own graph, value table, limit test, continuity test and derivative explanation.</p>
+<div class="card"><h3>Step 1 — Choose a function model</h3><div class="form">
+<div><label for="fModel">Function type</label><select id="fModel"><option value="linear">Linear: f(t) = a + rt</option><option value="quadratic">Quadratic: f(t) = a + rt + qt²</option><option value="pump">Piecewise: pump stops at b</option><option value="jump">Jump discontinuity at b</option><option value="hole">Removable discontinuity (hole) at b</option></select></div>
+<div><label for="fa">Starting value a</label><input id="fa" type="number" step="any" value="200"></div>
+<div><label for="fr">Linear rate r</label><input id="fr" type="number" step="any" value="10"></div>
+<div id="fqWrap"><label for="fq">Quadratic coefficient q</label><input id="fq" type="number" step="any" value="0.5"></div>
+<div id="fbWrap"><label for="fb">Change time b</label><input id="fb" type="number" min="0" step="any" value="10"></div>
+<div id="fpostWrap"><label for="fpost">Rate after pump stops</label><input id="fpost" type="number" step="any" value="4"></div>
+<div id="fjumpWrap"><label for="fjump">Jump size</label><input id="fjump" type="number" step="any" value="20"></div>
+<div id="fholeWrap"><label for="fhole">Value added at the hole</label><input id="fhole" type="number" step="any" value="20"></div>
+<div><label for="fc">Investigate at t = c</label><input id="fc" type="number" min="0" step="any" value="4"></div>
+<div><label for="fh">Nearby distance h</label><input id="fh" type="number" min="0.000001" step="any" value="0.1"></div>
+<div><label for="fRows">Table samples on each side</label><input id="fRows" type="number" min="2" max="20" step="1" value="5"></div>
+</div><button class="btn" id="runFunction">Calculate this function</button><div id="functionResult" class="note">Choose a model and press Calculate this function.</div></div>
+<div class="card"><h3>Step 2 — Function graph</h3><p class="small">The vertical marker shows the selected investigation point c. A jump or hole is displayed as a break or separate point.</p><div class="chart-box"><canvas id="functionChart"></canvas></div></div>
+<div class="card"><h3>Step 3 — Function value table</h3><p class="small">The table shows nearby inputs and outputs. Open any row for substitution steps.</p><div class="table-wrap"><table id="functionTable"><thead><tr><th>Time t</th><th>Function value f(t)</th><th>Working</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>Step 4 — What do the results mean?</h3><div id="functionAnalysis" class="note">Your limit, continuity and derivative explanation will appear here.</div></div>
+</section>
+
+<section id="math" class="sec">
+<h2>Real Analysis — learn the ideas from zero</h2><p class="subtle">Read the simple meaning, see a worked example, then connect the idea with the tank. The examples are learning models; changeable calculations are available in Function Explorer.</p>
+<div class="concept-grid">
+<div class="concept"><span class="tag">1. FUNCTION</span><h3>Input gives an output</h3><p>A function gives exactly one output for each allowed input. Here, time is the input and water amount is the output.</p><div class="formula">W(t) = 200 + 10t</div><p><b>Worked example:</b> at t = 3, W(3) = 200 + 10 × 3 = 230 L.</p><p class="small">Meaning: after 3 minutes, the model has 230 litres.</p></div>
+<div class="concept"><span class="tag">2. LIMIT</span><h3>Value being approached</h3><p>A limit tells us what value a function approaches when the input gets close to a point.</p><div class="formula">lim t→5 (200 + 10t) = 250</div><p><b>Worked example:</b> t=4.9 gives 249; t=5.1 gives 251. Both sides approach 250.</p><p class="small">A limit studies nearby values, not only the value at the point.</p></div>
+<div class="concept"><span class="tag">3. CONTINUITY</span><h3>No break at a point</h3><p>A function is continuous at c when its value exists, its two-sided limit exists, and both are equal.</p><div class="formula">lim t→c f(t) = f(c)</div><p><b>Worked example:</b> f(t)=200+10t. At c=5, limit=250 and f(5)=250, so it is continuous.</p></div>
+<div class="concept"><span class="tag">4. DERIVATIVE</span><h3>Instantaneous rate of change</h3><p>The derivative tells how fast a quantity changes at one exact input. It is defined using a limit of average rates.</p><div class="formula">f′(c) = lim h→0 [f(c+h)−f(c)]/h</div><p><b>Worked example:</b> f(t)=200+10t+0.5t², so f′(t)=10+t and f′(4)=14 L/min.</p></div>
+<div class="concept"><span class="tag">5. BOUNDEDNESS</span><h3>Stays between limits</h3><p>A function is bounded if its outputs stay between a fixed lower and upper number.</p><div class="formula">0 ≤ W(t) ≤ K</div><p><b>Worked example:</b> if K=500 L, stored water can be from 0 L to 500 L. More incoming water becomes overflow.</p></div>
+<div class="concept"><span class="tag">6. PIECEWISE FUNCTION</span><h3>Different rules in different intervals</h3><p>A piecewise function uses one formula before a change and another after it.</p><div class="formula">W(t)=200+10t, t≤10<br>W(t)=300−4(t−10), t&gt;10</div><p><b>Meaning:</b> the pump fills at 10 L/min until minute 10. Then the pump stops and water is used at 4 L/min.</p></div>
+<div class="concept"><span class="tag">7. SEQUENCE</span><h3>A list approaching a number</h3><p>A sequence is an ordered list. It converges when its terms get closer and closer to one fixed limit.</p><div class="formula">aₙ = 500 − 100/n</div><p><b>First terms:</b> 400, 450, 466.67, 475, ...</p><p>As n grows, the values approach 500 L.</p></div>
+<div class="concept"><span class="tag">8. INTERMEDIATE VALUE THEOREM</span><h3>Continuous functions do not skip values</h3><p>If f is continuous on [a,b], it takes every value between f(a) and f(b).</p><p><b>Tank example:</b> if the level rises continuously from 200 L to 400 L, it must reach 300 L at some time.</p><p class="small">This theorem requires continuity on the whole closed interval.</p></div>
+<div class="concept"><span class="tag">9. RIEMANN SUM</span><h3>Estimate a changing total</h3><p>If a consumption rate changes, divide time into small intervals. Each rectangle's area estimates water used in that interval.</p><div class="formula">Total ≈ Σ rate × time interval</div><p>More, narrower rectangles generally give a better approximation for a continuous rate.</p></div>
+<div class="concept"><span class="tag">10. EPSILON–DELTA LIMIT</span><h3>Exact meaning of “close”</h3><p>For every ε greater than zero, there is a δ greater than zero such that if 0&lt;|t−c|&lt;δ, then |f(t)−L|&lt;ε.</p><p><b>Simple meaning:</b> if we ask the output to be as close to L as we want, we can choose the input close enough to c.</p></div>
+</div>
+<div class="card"><h3>Quick check: average rate versus instantaneous rate</h3><p>Average rate measures change over an interval. Instantaneous rate is the derivative at one point.</p><div class="formula">Average rate = [W(t₂) − W(t₁)] / (t₂ − t₁)</div><p>Try different values in Function Explorer and compare the nearby values with the derivative.</p></div>
+</section>
+
+<section id="cons" class="sec">
+<h2>Household Water Consumption</h2><p class="subtle">Change the household details to estimate daily water use and how long the available water may last.</p>
+<div class="card"><h3>Step 1 — Enter household values</h3><div class="form">
+<div><label for="people">Number of people</label><input id="people" type="number" min="1" step="1" value="5"></div>
+<div><label for="perPerson">Use per person per day (L)</label><input id="perPerson" type="number" min="0" step="any" value="100"></div>
+<div><label for="available">Available water (L)</label><input id="available" type="number" min="0" step="any" value="2000"></div>
+</div><button class="btn" id="consCalc">Calculate household use</button><div id="consResult" class="note">Enter the household values and calculate.</div></div>
+<div class="card"><h3>Step 2 — Formula and meaning</h3><div class="formula">C(d) = n × q × d</div><p>n = number of people, q = litres used by one person each day, d = number of days, and C(d) = cumulative water used.</p><div class="formula">R(d) = max(0, A − C(d))</div><p>A is available water and R(d) is remaining water. The max function prevents the remaining-water model from becoming negative.</p><div class="chart-box"><canvas id="consChart"></canvas></div></div>
+<div class="card"><h3>Step 3 — Daily calculation table</h3><div class="table-wrap"><table id="consTable"><thead><tr><th>Day</th><th>Daily use (L)</th><th>Total used (L)</th><th>Remaining (L)</th><th>Working</th></tr></thead><tbody></tbody></table></div></div>
+<p class="small">This household calculator is a separate daily model. It does not automatically change the Tank Simulator's per-minute outflow.</p>
+</section>
+
+<section id="riemann" class="sec">
+<h2>Riemann Sum Lab — calculate every rectangle</h2><p class="subtle">Use a changing water-consumption rate. The lab displays the left sum, right sum, exact integral and the working for every interval.</p>
+<div class="card"><h3>Step 1 — Choose the rate function</h3><div class="form">
+<div><label for="r0">Rate at day 0, r₀ (L/day)</label><input id="r0" type="number" step="any" min="0" value="100"></div>
+<div><label for="rslope">Rate change m (L/day²)</label><input id="rslope" type="number" step="any" value="5"></div>
+<div><label for="rdays">Duration T (days)</label><input id="rdays" type="number" step="any" min="0.0001" value="4"></div>
+<div><label for="rn">Number of rectangles n</label><input id="rn" type="number" step="1" min="1" max="100" value="8"></div>
+</div><div class="formula">r(t) = r₀ + mt</div><p>Here r(t) is the daily use rate. The total water used is the area under the rate graph.</p><button class="btn" id="riemannCalc">Calculate Riemann sums</button><div id="riemannResult" class="note">Enter values and calculate.</div></div>
+<div class="card"><h3>Step 2 — Rate graph</h3><div class="chart-box"><canvas id="riemannChart"></canvas></div></div>
+<div class="card"><h3>Step 3 — Rectangle-by-rectangle table</h3><p class="small">Press ＋ Show steps to see the left and right endpoint rate, rectangle width and area.</p><div class="table-wrap"><table id="riemannTable"><thead><tr><th>Interval</th><th>Time range</th><th>Δt (day)</th><th>Left area (L)</th><th>Right area (L)</th><th>Working</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="exp" class="sec">
+<h2>Worked Experiments — change the question values</h2><p class="subtle">Each experiment is a small editable problem. Change its numbers, calculate the answer, then open the steps to see the arithmetic and the Real Analysis connection.</p>
+<div id="experiments"></div>
+</section>
+
+<section id="quiz" class="sec">
+<h2>Student Quiz</h2><p class="subtle">Choose one answer for each question. Submit to see your score and a short explanation.</p><div class="card"><div id="quizArea"></div><div class="row"><button class="btn" id="submitQuiz">Submit answers</button><button class="btn secondary" id="resetQuiz">Reset quiz</button></div><div id="quizResult"></div></div>
+</section>
+
+<section id="docs" class="sec">
+<h2>Project Documentation</h2><p class="subtle">The project problem, mathematical model, assumptions, development method, testing and limitations.</p>
+<div class="card">
+<h3>1. Problem statement</h3><p>A household or building needs to estimate how stored water changes while a pump supplies water and people consume it. A useful model must respect the tank's maximum capacity and the fact that stored water cannot be negative.</p>
+<h3>2. Aim and objectives</h3><ul><li>Build an interactive mathematical model of water storage.</li><li>Calculate stored water, overflow and unmet demand.</li><li>Demonstrate Real Analysis concepts through graphs, tables and editable examples.</li><li>Help students understand each calculation rather than only showing a final answer.</li></ul>
+<h3>3. Mathematical derivation</h3><p>Let I be inflow and D be requested outflow, both in litres per minute. Away from the tank boundaries, the net rate is I−D. For constant rates, the unconstrained amount is W*(t)=W₀+(I−D)t. Physical stored water is W(t)=min(K,max(0,W*(t))).</p><p>If I−D is positive, the fill time is (K−W₀)/(I−D). If I−D is negative, the empty time is W₀/(D−I). After a boundary is reached, the stored amount stays at that boundary and overflow or unmet demand accumulates at the net excess rate.</p>
+<h3>4. Assumptions</h3><ul><li>Tank capacity is fixed.</li><li>Inflow and requested outflow are constant during one simulation.</li><li>The model ignores leaks, pressure changes, sensor error and changing pump performance.</li><li>Overflow and unmet demand are tracked separately from stored water.</li><li>The household daily calculator is a separate model from the minute-based tank simulator.</li></ul>
+<h3>5. Methodology</h3><ol><li>Read and validate all user inputs.</li><li>Calculate the net inflow rate.</li><li>Find the unconstrained amount at each time.</li><li>Apply the lower bound zero and upper bound capacity.</li><li>Calculate cumulative overflow or unmet demand.</li><li>Show the results in a simple table, optional detailed steps and a graph.</li><li>Compare results with worked examples and hand calculations.</li></ol>
+<h3>6. Technology stack</h3><ul><li><b>HTML:</b> page structure and input controls.</li><li><b>CSS:</b> responsive layout, colors and visual design.</li><li><b>JavaScript:</b> validation, formulas, tables, interactions and calculations.</li><li><b>Chart.js:</b> drawing the graphs.</li></ul><p>This is a single-file browser application. It has no separate server-side backend or database. Chart.js is loaded from a CDN, so an internet connection is needed for graphs.</p>
+<h3>7. Testing checklist</h3><ul><li>Net inflow, net outflow and equal inflow/outflow.</li><li>Tank reaches full or empty exactly during the selected interval.</li><li>Overflow and unmet demand are shown separately.</li><li>Zero time, decimal rates and invalid values.</li><li>Linear, quadratic, continuous piecewise, jump and removable-hole functions.</li><li>Left and right limits and derivative behavior.</li><li>Riemann sums compared with the exact integral.</li></ul>
+<h3>8. Limitations and future work</h3><p>The tank model assumes constant rates during a simulation. A real water system may have changing demand, pump rates, leaks and sensor uncertainty. Future versions could use time-dependent rates or measured sensor data.</p>
+<h3>9. Conclusion</h3><p>The artifact connects a practical water-storage problem with functions, limits, continuity, derivatives, boundedness, piecewise functions, sequences and Riemann sums. Editable inputs, graphs, tables and optional step-by-step calculations make the mathematical reasoning visible.</p>
+</div>
+</section>
+
+<section id="pres" class="sec">
+<h2>Presentation Mode</h2><p class="subtle">Use Back and Next to present the project in a clear order.</p><div class="card slide" id="slide"></div><div class="row"><button class="btn secondary" id="prevSlide">◀ Back</button><span class="tag" id="slideNumber">1 / 12</span><button class="btn" id="nextSlide">Next ▶</button></div>
+</section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+let charts={},simTimer=null,animData=null,animT=0,slideIndex=0;
+function page(id){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>Object.values(charts).forEach(c=>{try{c.resize()}catch(e){}}),80)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-page],[data-go]');if(b)page(b.dataset.page||b.dataset.go)});
+function finiteInputs(ids){const v={};for(const id of ids){const raw=$(id).value.trim();v[id]=raw===''?NaN:Number(raw)}return v}
+function fmt(x,d=2){return Number.isFinite(x)?x.toFixed(d):'—'}
+function makeChart(id,datasets,xTitle,yTitle,xMax,yMax){
+ if(!window.Chart){return null}
+ const el=$(id);if(!el)return null;
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart(el,{type:'line',data:{datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{intersect:false,mode:'nearest'},plugins:{legend:{labels:{color:'#eaf4ff'}},tooltip:{callbacks:{label:c=>`${c.dataset.label||'Value'}: (${fmt(c.parsed.x,3)}, ${fmt(c.parsed.y,3)})`}}},scales:{x:{type:'linear',min:0,max:xMax,title:{display:true,text:xTitle,color:'#fff'},ticks:{color:'#c4d7ec'},grid:{color:'#29496e'}},y:{title:{display:true,text:yTitle,color:'#fff'},ticks:{color:'#c4d7ec'},grid:{color:'#29496e'},...(yMax!==null?{max:yMax}:{})}}}});
+ return charts[id]
+}
+function tankState(v,t){
+ const net=v.inn-v.out,raw=v.w0+net*t,stored=Math.min(v.cap,Math.max(0,raw));
+ const overflow=net>0?Math.max(0,raw-v.cap):0;
+ const unmet=net<0?Math.max(0,-raw):0;
+ return {net,raw,stored,overflow,unmet,percent:100*stored/v.cap}
+}
+function tankEvents(v){
+ const net=v.inn-v.out,events=[];
+ if(net>0){const t=(v.cap-v.w0)/net;if(t>=0&&t<=v.T)events.push({t,type:'full'})}
+ if(net<0){const t=v.w0/(-net);if(t>=0&&t<=v.T)events.push({t,type:'empty'})}
+ return events
+}
+function validateTank(){
+ const x=finiteInputs(['capacity','initial','inflow','outflow','time','steps']);
+ const v={cap:x.capacity,w0:x.initial,inn:x.inflow,out:x.outflow,T:x.time,n:x.steps};
+ if(![v.cap,v.w0,v.inn,v.out,v.T,v.n].every(Number.isFinite)||v.cap<=0||v.w0<0||v.w0>v.cap||v.inn<0||v.out<0||v.T<0||!Number.isInteger(v.n)||v.n<1||v.n>50){
+  $('simResult').innerHTML='<b class="warn">Please correct the inputs.</b><br>Capacity must be positive. Starting water must be between 0 and capacity. Rates and time cannot be negative. Number of intervals must be a whole number from 1 to 50.';return null
+ }return v
+}
+function renderTankAt(v,t){
+ const s=tankState(v,t);$('water').style.height=s.percent+'%';$('tankLitres').textContent=fmt(s.stored)+' L';$('tankPercent').textContent=fmt(s.percent,1)+'% of capacity';
+ $('dLevel').textContent=fmt(s.stored)+' L';$('dPercent').textContent=fmt(s.percent,1)+'%';
+ const actual=(s.stored>=v.cap-1e-9&&s.net>0)||(s.stored<=1e-9&&s.net<0)?0:s.net;
+ $('dRate').textContent=(actual>=0?'+':'')+fmt(actual,1)+' L/min';$('dStatus').textContent=s.stored>=v.cap-1e-9?'Full':s.stored<=1e-9?'Empty':s.net===0?'Stable':'Changing';
+}
+function detailedTankStep(v,t,s){
+ const raw=`W*(t) = W₀ + (inflow − outflow) × time = ${fmt(v.w0)} + (${fmt(v.inn)} − ${fmt(v.out)}) × ${fmt(t)} = ${fmt(s.raw)} L`;
+ let clamp=s.raw>v.cap?`The raw amount ${fmt(s.raw)} L is above capacity ${fmt(v.cap)} L, so stored water is capped at ${fmt(v.cap)} L.`:s.raw<0?`The raw amount ${fmt(s.raw)} L is below zero, so stored water is limited to 0 L.`:`The raw amount is within 0 and ${fmt(v.cap)} L, so stored water is ${fmt(s.stored)} L.`;
+ let extra=s.overflow>0?`Overflow = raw amount − capacity = ${fmt(s.raw)} − ${fmt(v.cap)} = ${fmt(s.overflow)} L.`:`Overflow = 0 L at this time.`;
+ let unmet=s.unmet>0?`Unmet demand = 0 − raw amount = 0 − (${fmt(s.raw)}) = ${fmt(s.unmet)} L.`:`Unmet demand = 0 L at this time.`;
+ return `${raw}<br>${clamp}<br>${extra}<br>${unmet}`;
+}
+function calculateTank(){
+ stopAnimation();const v=validateTank();if(!v)return;
+ const net=v.inn-v.out,events=tankEvents(v),s=tankState(v,v.T),full=events.find(e=>e.type==='full'),empty=events.find(e=>e.type==='empty');
+ let eventText='No full or empty event occurs during this time.';
+ if(full)eventText=`The tank first becomes full at ${fmt(full.t,4)} minutes.`;
+ if(empty)eventText=`The tank first becomes empty at ${fmt(empty.t,4)} minutes.`;
+ const fillTime=net>0?(v.cap-v.w0)/net:null,emptyTime=net<0?v.w0/(-net):null;
+ const overflow=net>0&&fillTime!==null&&v.T>fillTime?net*(v.T-fillTime):0;
+ const unmet=net<0&&emptyTime!==null&&v.T>emptyTime?(-net)*(v.T-emptyTime):0;
+ $('simResult').innerHTML=`<b>1. Net rate:</b> inflow − outflow = ${fmt(v.inn)} − ${fmt(v.out)} = <b>${fmt(net)} L/min</b>.<br><b>2. Unconstrained function:</b> W*(t) = ${fmt(v.w0)} + (${fmt(net)})t.<br><b>3. At t = ${fmt(v.T)} min:</b> W*(${fmt(v.T)}) = ${fmt(v.w0)} + (${fmt(net)})(${fmt(v.T)}) = ${fmt(s.raw)} L.<br><b>4. Physical stored water:</b> min(${fmt(v.cap)}, max(0, ${fmt(s.raw)})) = <b>${fmt(s.stored)} L</b> (${fmt(s.percent,1)}%).<br><b>5. Boundary event:</b> ${eventText}<br><b>6. Total overflow:</b> ${fmt(overflow)} L. <b>Total unmet demand:</b> ${fmt(unmet)} L.`;
+ renderTankAt(v,v.T);
+ const times=new Set(Array.from({length:v.n+1},(_,i)=>v.T*i/v.n));
+ events.forEach(e=>times.add(e.t));
+ const sorted=[...times].sort((a,b)=>a-b);
+ const intervalRows=[];
+ if(sorted.length===1){
+  const st=tankState(v,0);
+  intervalRows.push({t0:0,t1:0,start:st.stored,added:0,requested:0,end:st.stored,overflow:0,unmet:0,raw:st.stored,dt:0});
+ }else{
+  for(let i=0;i<sorted.length-1;i++){
+   const t0=sorted[i],t1=sorted[i+1],dt=t1-t0,start=tankState(v,t0).stored;
+   const added=v.inn*dt,requested=v.out*dt,raw=start+(v.inn-v.out)*dt;
+   const end=Math.min(v.cap,Math.max(0,raw));
+   const ov=Math.max(0,raw-v.cap),um=Math.max(0,-raw);
+   intervalRows.push({t0,t1,dt,start,added,requested,raw,end,overflow:ov,unmet:um});
+  }
+ }
+ let runningOv=0,runningUm=0;
+ const tbody=intervalRows.map((o,i)=>{runningOv+=o.overflow;runningUm+=o.unmet;const id=`tankstep${i}`;
+  const detail=`<b>1. Time interval:</b> ${fmt(o.t0,4)} to ${fmt(o.t1,4)} minutes, so Δt = ${fmt(o.t1,4)} − ${fmt(o.t0,4)} = ${fmt(o.dt,4)} min.<br><b>2. Starting stored water:</b> ${fmt(o.start)} L.<br><b>3. Water entering:</b> inflow × interval = ${fmt(v.inn)} × ${fmt(o.dt,4)} = ${fmt(o.added)} L.<br><b>4. Water requested:</b> outflow × interval = ${fmt(v.out)} × ${fmt(o.dt,4)} = ${fmt(o.requested)} L.<br><b>5. Net change:</b> incoming − requested = ${fmt(o.added)} − ${fmt(o.requested)} = ${fmt(o.added-o.requested)} L.<br><b>6. Raw ending amount:</b> starting water + net change = ${fmt(o.start)} + ${fmt(o.added-o.requested)} = ${fmt(o.raw)} L.<br><b>7. Apply tank limits:</b> min(${fmt(v.cap)}, max(0, ${fmt(o.raw)})) = <b>${fmt(o.end)} L stored</b>.<br><b>8. Overflow in this interval:</b> max(0, raw − capacity) = max(0, ${fmt(o.raw)} − ${fmt(v.cap)}) = ${fmt(o.overflow)} L.<br><b>9. Unmet demand in this interval:</b> max(0, −raw) = max(0, −(${fmt(o.raw)})) = ${fmt(o.unmet)} L.<br><b>Running totals after this interval:</b> overflow = ${fmt(runningOv)} L; unmet demand = ${fmt(runningUm)} L.`;
+  return `<tr><td>[${fmt(o.t0,3)}, ${fmt(o.t1,3)}]</td><td>${fmt(o.start)}</td><td>${fmt(o.added)}</td><td>${fmt(o.requested)}</td><td>${fmt(o.end)}</td><td>${fmt(o.overflow)}</td><td>${fmt(o.unmet)}</td><td><button class="expand" data-toggle="${id}">＋ Show steps</button></td></tr><tr class="step-row" id="${id}" hidden><td colspan="8">${detail}</td></tr>`
+ }).join('');
+ $('simTable').querySelector('tbody').innerHTML=tbody;
+ const pts=sorted.map(t=>({x:t,y:tankState(v,t).stored})),eventPts=events.map(e=>({x:e.t,y:e.type==='full'?v.cap:0}));
+ makeChart('waterChart',[{label:'Stored water (L)',data:pts,borderColor:'#45b9ef',backgroundColor:'rgba(69,185,239,.16)',fill:true,showLine:true,tension:0,pointRadius:2},{label:'Full / empty event',data:eventPts,showLine:false,pointRadius:7,pointBackgroundColor:'#ffc16d'}],'Time (minutes)','Stored water (litres)',Math.max(v.T,.01),v.cap);
+ $('simTable').onclick=e=>{const b=e.target.closest('[data-toggle]');if(!b)return;const row=$(b.dataset.toggle);row.hidden=!row.hidden;b.textContent=row.hidden?'＋ Show steps':'− Hide steps'};
+ animData=v;
+}
+$('calculate').onclick=calculateTank;
+$('reset').onclick=()=>{stopAnimation();Object.entries({capacity:1000,initial:500,inflow:30,outflow:10,time:10,steps:10}).forEach(([k,v])=>$(k).value=v);calculateTank()};
+function stopAnimation(){if(simTimer)clearInterval(simTimer);simTimer=null;$('pauseSim').disabled=true;$('animate').disabled=false;$('pauseSim').textContent='Ⅱ Pause'}
+$('animate').onclick=()=>{const v=validateTank();if(!v)return;calculateTank();animData=v;animT=0;$('time').value=0;$('pauseSim').disabled=false;$('animate').disabled=true;renderTankAt(v,0);simTimer=setInterval(()=>{animT=Math.min(v.T,animT+Math.max(v.T/70,.02));$('time').value=animT;renderTankAt(v,animT);if(animT>=v.T){clearInterval(simTimer);simTimer=null;$('pauseSim').disabled=true;$('animate').disabled=false}},80)};
+$('pauseSim').onclick=()=>{if(simTimer){clearInterval(simTimer);simTimer=null;$('pauseSim').textContent='▶ Resume'}else if(animData&&animT<animData.T){$('pauseSim').textContent='Ⅱ Pause';simTimer=setInterval(()=>{animT=Math.min(animData.T,animT+Math.max(animData.T/70,.02));$('time').value=animT;renderTankAt(animData,animT);if(animT>=animData.T){stopAnimation()}},80)}};
+
+function functionValue(kind,p,t){
+ if(kind==='linear')return p.a+p.r*t;
+ if(kind==='quadratic')return p.a+p.r*t+p.q*t*t;
+ if(kind==='pump')return t<=p.b?p.a+p.r*t:p.a+p.r*p.b-p.post*(t-p.b);
+ if(kind==='jump')return p.a+p.r*t+(t>=p.b?p.jump:0);
+ if(kind==='hole')return Math.abs(t-p.b)<1e-9?p.a+p.r*t+p.hole:p.a+p.r*t;
+ return NaN
+}
+function functionFormula(kind,p){
+ if(kind==='linear')return `f(t) = ${p.a} + (${p.r})t`;
+ if(kind==='quadratic')return `f(t) = ${p.a} + (${p.r})t + (${p.q})t²`;
+ if(kind==='pump')return `f(t) = ${p.a}+(${p.r})t for t ≤ ${p.b}; ${fmt(p.a+p.r*p.b)}−(${p.post})(t−${p.b}) for t > ${p.b}`;
+ if(kind==='jump')return `f(t) = ${p.a}+(${p.r})t for t < ${p.b}; ${p.a}+(${p.r})t+(${p.jump}) for t ≥ ${p.b}`;
+ return `f(t) = ${p.a}+(${p.r})t except at t=${p.b}, where the value is increased by ${p.hole}`;
+}
+function updateFunctionFields(){
+ const k=$('fModel').value;
+ $('fqWrap').hidden=k!=='quadratic';$('fbWrap').hidden=!['pump','jump','hole'].includes(k);
+ $('fpostWrap').hidden=k!=='pump';$('fjumpWrap').hidden=k!=='jump';$('fholeWrap').hidden=k!=='hole';
+}
+$('fModel').onchange=updateFunctionFields;updateFunctionFields();
+function calculateFunction(){
+ const kind=$('fModel').value,ids=['fa','fr','fc','fh','fRows'];if(kind==='quadratic')ids.push('fq');if(['pump','jump','hole'].includes(kind))ids.push('fb');if(kind==='pump')ids.push('fpost');if(kind==='jump')ids.push('fjump');if(kind==='hole')ids.push('fhole');
+ const x=finiteInputs(ids),p={a:x.fa,r:x.fr,q:x.fq,b:x.fb,post:x.fpost,jump:x.fjump,hole:x.fhole},c=x.fc,h=x.fh,n=x.fRows;
+ if(!Object.values(x).every(Number.isFinite)||c<0||h<=0||!Number.isInteger(n)||n<2||n>20||(p.b!==undefined&&p.b<0)){ $('functionResult').textContent='Enter finite values. c and b must be non-negative, h must be positive, and table samples must be a whole number from 2 to 20.';return}
+ const atBreak=p.b!==undefined&&Math.abs(c-p.b)<1e-9;
+ const actual=functionValue(kind,p,c);
+ let L=null,R=null,leftD=null,rightD=null;
+ if(c>0)L=kind==='jump'&&atBreak?p.a+p.r*c:kind==='hole'&&atBreak?p.a+p.r*c:functionValue(kind,p,c-1e-8);
+ R=kind==='jump'&&atBreak?p.a+p.r*c+p.jump:kind==='hole'&&atBreak?p.a+p.r*c:functionValue(kind,p,c+1e-8);
+ if(kind==='linear')leftD=rightD=p.r;
+ else if(kind==='quadratic')leftD=rightD=p.r+2*p.q*c;
+ else if(kind==='pump'&&atBreak){leftD=p.r;rightD=-p.post}
+ else if(kind==='pump'){leftD=rightD=c<p.b?p.r:-p.post}
+ else if(kind==='jump'&&atBreak){leftD=p.r;rightD=p.r}
+ else if(kind==='hole'&&atBreak){leftD=p.r;rightD=p.r}
+ else leftD=rightD=p.r;
+ const limitExists=c===0?false:Math.abs(L-R)<1e-7,continuous=c===0?Math.abs(R-actual)<1e-7:limitExists&&Math.abs(L-actual)<1e-7;
+ const derivExists=continuous&&Number.isFinite(leftD)&&Number.isFinite(rightD)&&Math.abs(leftD-rightD)<1e-7;
+ const leftText=c===0?'Not applicable at the left endpoint':fmt(L,5),rightText=fmt(R,5);
+ let derivText=derivExists?`${fmt(rightD,5)} units per time unit`:Number.isFinite(leftD)&&Number.isFinite(rightD)?`Does not exist here: left derivative = ${fmt(leftD,5)}, right derivative = ${fmt(rightD,5)}.`:'Does not exist here.';
+ const analysis=`<b>Selected function:</b> ${functionFormula(kind,p)}<br><b>At c = ${fmt(c)}:</b> f(c) = ${fmt(actual,5)}.<h4>Limit test</h4>Left-hand limit = ${leftText}. Right-hand limit = ${rightText}. ${c===0?'At t=0, we use the right-hand limit because the domain starts at zero.':limitExists?'The two one-sided limits agree, so the two-sided limit exists.':'The one-sided limits do not agree, so the two-sided limit does not exist.'}<h4>Continuity test</h4>${continuous?'The function is continuous at this point.':'The function is not continuous at this point.'} ${c===0?'Right-continuity is tested at the endpoint.':'Continuity requires the common limit to equal f(c).'}<h4>Derivative test</h4>${derivText}. A derivative exists only when the function is continuous and the left and right derivatives agree.<h4>What h means</h4>h = ${fmt(h)} is used to display nearby sample inputs c−h and c+h. It does not replace the limit process and does not determine the exact derivative.`;
+ $('functionResult').innerHTML=analysis;
+ const rows=[],sampleTs=new Set();
+ for(let i=n;i>=1;i--)if(c-i*h>=0)sampleTs.add(c-i*h);
+ sampleTs.add(c);for(let i=1;i<=n;i++)sampleTs.add(c+i*h);
+ if(p.b!==undefined){sampleTs.add(p.b);if(p.b>0)sampleTs.add(Math.max(0,p.b-h));sampleTs.add(p.b+h)}
+ const sorted=[...sampleTs].sort((a,b)=>a-b);
+ $('functionTable').querySelector('tbody').innerHTML=sorted.map((t,i)=>{const val=functionValue(kind,p,t),id=`fstep${i}`,formula=`Substitute t = ${fmt(t,5)} into the selected rule. ${functionFormula(kind,p)}. Therefore f(${fmt(t,5)}) = ${fmt(val,6)}.`;return `<tr><td>${fmt(t,5)}</td><td>${fmt(val,5)}</td><td><button class="expand" data-toggle="${id}">＋ Show steps</button></td></tr><tr class="step-row" id="${id}" hidden><td colspan="3">${formula}</td></tr>`}).join('');
+ $('functionTable').onclick=e=>{const b=e.target.closest('[data-toggle]');if(!b)return;const row=$(b.dataset.toggle);row.hidden=!row.hidden;b.textContent=row.hidden?'＋ Show steps':'− Hide steps'};
+ const xmax=Math.max(c+Math.max(h*n,1),p.b||0,1),points=Array.from({length:121},(_,i)=>xmax*i/120);
+ const line=points.map(t=>({x:t,y:functionValue(kind,p,t)}));
+ if(kind==='jump'&&p.jump!==0){const idx=points.findIndex(t=>t>=p.b);if(idx>=0)line.splice(idx,0,{x:p.b,y:null})}
+ if(kind==='hole'){const idx=points.findIndex(t=>Math.abs(t-p.b)<xmax/120);if(idx>=0)line[idx]={x:p.b,y:null}}
+ const datasets=[{label:'f(t)',data:line,borderColor:'#45b9ef',backgroundColor:'rgba(69,185,239,.12)',showLine:true,spanGaps:false,pointRadius:0,tension:0},{label:'Investigation point',data:[{x:c,y:actual}],showLine:false,pointRadius:6,pointBackgroundColor:'#ffc16d'}];
+ makeChart('functionChart',datasets,'Input t','Output f(t)',xmax,null);
+ $('functionAnalysis').innerHTML=analysis;
+}
+$('runFunction').onclick=calculateFunction;
+function calculateConsumption(){
+ const x=finiteInputs(['people','perPerson','available']),n=x.people,q=x.perPerson,A=x.available;
+ if(!Object.values(x).every(Number.isFinite)||!Number.isInteger(n)||n<1||q<0||A<0){$('consResult').textContent='People must be a positive whole number. Daily use and available water must be finite and non-negative.';return}
+ const daily=n*q,days=daily>0?A/daily:Infinity;
+ $('consResult').innerHTML=`<b>1. Daily use:</b> people × use per person = ${n} × ${fmt(q)} = <b>${fmt(daily)} L/day</b>.<br><b>2. Duration:</b> available water ÷ daily use = ${fmt(A)} ÷ ${fmt(daily)} = <b>${Number.isFinite(days)?fmt(days)+' days':'not limited in this zero-use model'}</b>.<br><b>3. Meaning:</b> the household uses ${fmt(daily)} litres each day. ${Number.isFinite(days)?`The available water is estimated to last ${fmt(days)} days if use stays constant.`:'No water is consumed in this model.'}`;
+ const end=Number.isFinite(days)?Math.max(days,1):7,dayMax=Math.max(7,Math.min(end*1.2,365));
+ const times=Array.from({length:8},(_,i)=>dayMax*i/7);if(Number.isFinite(days)&&days<=dayMax)times.push(days);
+ const unique=[...new Set(times)].sort((a,b)=>a-b),tbody=unique.map((d,i)=>{const used=d*daily,remain=Math.max(0,A-used),id=`cstep${i}`;return `<tr><td>${fmt(d,2)}</td><td>${fmt(daily)}</td><td>${fmt(Math.min(A,used))}</td><td>${fmt(remain)}</td><td><button class="expand" data-toggle="${id}">＋ Show steps</button></td></tr><tr class="step-row" id="${id}" hidden><td colspan="5">Daily use = ${n} × ${fmt(q)} = ${fmt(daily)} L/day. Total requested use = ${fmt(daily)} × ${fmt(d)} = ${fmt(used)} L. Remaining = max(0, ${fmt(A)} − ${fmt(used)}) = ${fmt(remain)} L.</td></tr>`}).join('');
+ $('consTable').querySelector('tbody').innerHTML=tbody;$('consTable').onclick=e=>{const b=e.target.closest('[data-toggle]');if(!b)return;const row=$(b.dataset.toggle);row.hidden=!row.hidden;b.textContent=row.hidden?'＋ Show steps':'− Hide steps'};
+ const labels=unique.map(d=>({x:d,y:Math.max(0,A-d*daily)}));makeChart('consChart',[{label:'Remaining water (L)',data:labels,borderColor:'#52d6a4',backgroundColor:'rgba(82,214,164,.15)',fill:true,pointRadius:3}], 'Days','Remaining water (litres)',Math.max(dayMax,.01),null)
+}
+$('consCalc').onclick=calculateConsumption;
+
+function calculateRiemann(){
+ const x=finiteInputs(['r0','rslope','rdays','rn']),r0=x.r0,m=x.rslope,T=x.rdays,n=x.rn;
+ if(!Object.values(x).every(Number.isFinite)||r0<0||r0+m*T<0||T<=0||!Number.isInteger(n)||n<1||n>100){$('riemannResult').textContent='Use finite values, positive duration, 1–100 whole-number rectangles, and a rate that is non-negative at both endpoints.';return}
+ const dt=T/n;let left=0,right=0;const rows=[];
+ for(let i=0;i<n;i++){const tL=i*dt,tR=(i+1)*dt,rateL=r0+m*tL,rateR=r0+m*tR,areaL=rateL*dt,areaR=rateR*dt;left+=areaL;right+=areaR;rows.push({i,tL,tR,dt,rateL,rateR,areaL,areaR})}
+ const exact=r0*T+.5*m*T*T;
+ $('riemannResult').innerHTML=`<b>1. Interval width:</b> Δt = T/n = ${fmt(T)}/${n} = ${fmt(dt,5)} day.<br><b>2. Left sum:</b> ${fmt(left,5)} L.<br><b>3. Right sum:</b> ${fmt(right,5)} L.<br><b>4. Exact integral:</b> ∫₀ᵀ(r₀+mt)dt = r₀T + ½mT² = ${fmt(r0)}×${fmt(T)} + 0.5×${fmt(m)}×${fmt(T)}² = <b>${fmt(exact,5)} L</b>.<br><b>5. Compare:</b> ${fmt(Math.abs(left-exact),5)} L left-sum error; ${fmt(Math.abs(right-exact),5)} L right-sum error. ${m>0?'The rate increases, so left sum is an underestimate and right sum is an overestimate.':m<0?'The rate decreases, so left sum is an overestimate and right sum is an underestimate.':'The rate is constant, so both sums are exact.'}`;
+ $('riemannTable').querySelector('tbody').innerHTML=rows.map(o=>{const id=`rstep${o.i}`;return `<tr><td>${o.i+1}</td><td>[${fmt(o.tL,3)}, ${fmt(o.tR,3)}]</td><td>${fmt(o.dt,5)}</td><td>${fmt(o.areaL,4)}</td><td>${fmt(o.areaR,4)}</td><td><button class="expand" data-toggle="${id}">＋ Show steps</button></td></tr><tr class="step-row" id="${id}" hidden><td colspan="6">Left endpoint rate: r(${fmt(o.tL,4)}) = ${fmt(r0)} + (${fmt(m)})(${fmt(o.tL,4)}) = ${fmt(o.rateL,5)} L/day. Left rectangle area = rate × width = ${fmt(o.rateL,5)} × ${fmt(o.dt,5)} = ${fmt(o.areaL,5)} L.<br>Right endpoint rate: r(${fmt(o.tR,4)}) = ${fmt(r0)} + (${fmt(m)})(${fmt(o.tR,4)}) = ${fmt(o.rateR,5)} L/day. Right rectangle area = ${fmt(o.rateR,5)} × ${fmt(o.dt,5)} = ${fmt(o.areaR,5)} L.</td></tr>`}).join('');
+ $('riemannTable').onclick=e=>{const b=e.target.closest('[data-toggle]');if(!b)return;const row=$(b.dataset.toggle);row.hidden=!row.hidden;b.textContent=row.hidden?'＋ Show steps':'− Hide steps'};
+ const pts=Array.from({length:61},(_,i)=>{const t=T*i/60;return{x:t,y:r0+m*t}});makeChart('riemannChart',[{label:'Rate r(t) (L/day)',data:pts,borderColor:'#ffc16d',pointRadius:0,tension:0}], 'Days','Rate (litres/day)',T,null)
+}
+$('riemannCalc').onclick=calculateRiemann;
+
+const experimentDefs=[
+ {title:'1. Constant inflow',desc:'A tank receives water and no water leaves.',fields:[['w','Starting water (L)',250],['rate','Inflow (L/min)',12],['time','Time (min)',15]],calc:v=>{const ans=v.w+v.rate*v.time;return {answer:`${fmt(ans)} L`,steps:[`Starting water = ${fmt(v.w)} L`,`Net rate = inflow − outflow = ${fmt(v.rate)} − 0 = ${fmt(v.rate)} L/min`,`Function: W(t) = ${fmt(v.w)} + ${fmt(v.rate)}t`,`Substitute time: W(${fmt(v.time)}) = ${fmt(v.w)} + ${fmt(v.rate)} × ${fmt(v.time)}`,`Water amount = ${fmt(v.w)} + ${fmt(v.rate*v.time)} = ${fmt(ans)} L`],concept:'This is a linear function. Its derivative is the constant rate W′(t) = '+fmt(v.rate)+' L/min.'}}},
+ {title:'2. Inflow and household use together',desc:'Water enters while people use water at the same time.',fields:[['w','Starting water (L)',600],['in','Inflow (L/min)',25],['out','Outflow (L/min)',9],['time','Time (min)',10]],calc:v=>{const net=v.in-v.out,ans=v.w+net*v.time;return {answer:`${fmt(ans)} L`,steps:[`Starting water = ${fmt(v.w)} L`,`Inflow = ${fmt(v.in)} L/min`,`Outflow = ${fmt(v.out)} L/min`,`Net rate = ${fmt(v.in)} − ${fmt(v.out)} = ${fmt(net)} L/min`,`W(t) = ${fmt(v.w)} + (${fmt(net)})t`,`W(${fmt(v.time)}) = ${fmt(v.w)} + (${fmt(net)}) × ${fmt(v.time)} = ${fmt(ans)} L`],concept:'The derivative is the net rate '+fmt(net)+' L/min. A positive derivative means stored water increases.'}}},
+ {title:'3. Emptying tank',desc:'A tank loses water and has no inflow.',fields:[['w','Starting water (L)',900],['out','Outflow (L/min)',30]],calc:v=>{if(v.out<=0)return {error:'Outflow must be greater than zero.'};const t=v.w/v.out;return {answer:`Empty after ${fmt(t)} minutes`,steps:[`Starting water = ${fmt(v.w)} L`,`Outflow rate = ${fmt(v.out)} L/min`,`Water function: W(t) = ${fmt(v.w)} − ${fmt(v.out)}t`,`At empty: W(t) = 0`,`0 = ${fmt(v.w)} − ${fmt(v.out)}t`,`Therefore t = ${fmt(v.w)} ÷ ${fmt(v.out)} = ${fmt(t)} minutes`],concept:'As time approaches the emptying time from the left, water approaches zero. The physical model is bounded below by zero.'}}},
+ {title:'4. Tank reaches capacity',desc:'Find when a tank becomes full and how much water overflows.',fields:[['cap','Capacity (L)',500],['w','Starting water (L)',480],['rate','Net inflow (L/min)',10],['time','Total time (min)',5]],calc:v=>{if(v.rate<=0)return {error:'Net inflow must be positive.'};if(v.w>v.cap||v.w<0)return {error:'Starting water must be between zero and capacity.'};const fill=(v.cap-v.w)/v.rate,ov=Math.max(0,v.rate*(v.time-fill));return {answer:`Full after ${fmt(fill)} min; overflow = ${fmt(ov)} L`,steps:[`Empty space = capacity − starting water = ${fmt(v.cap)} − ${fmt(v.w)} = ${fmt(v.cap-v.w)} L`,`Net inflow = ${fmt(v.rate)} L/min`,`Fill time = empty space ÷ net inflow = ${fmt(v.cap-v.w)} ÷ ${fmt(v.rate)} = ${fmt(fill)} min`,`Since total time is ${fmt(v.time)} min, time after full = max(0, ${fmt(v.time)} − ${fmt(fill)}) = ${fmt(Math.max(0,v.time-fill))} min`,`Overflow = net inflow × time after full = ${fmt(v.rate)} × ${fmt(Math.max(0,v.time-fill))} = ${fmt(ov)} L`],concept:'The water function rises linearly until it reaches capacity, then stays constant. It is continuous at the filling point, but its derivative changes there.'}}},
+ {title:'5. Pump stops but use continues',desc:'The pump stops at a chosen time; household demand continues.',fields:[['w','Water at pump-stop time (L)',300],['stop','Pump-stop time (min)',10],['out','Use rate after stop (L/min)',4],['time','Time to investigate (min)',25]],calc:v=>{const elapsed=Math.max(0,v.time-v.stop),ans=Math.max(0,v.w-v.out*elapsed);return {answer:`${fmt(ans)} L at minute ${fmt(v.time)}`,steps:[`At minute ${fmt(v.stop)}, water = ${fmt(v.w)} L`,`Pump is off, so inflow = 0 L/min`,`Outflow continues = ${fmt(v.out)} L/min`,`Elapsed time after pump stops = ${fmt(v.time)} − ${fmt(v.stop)} = ${fmt(elapsed)} min`,`W(t) = ${fmt(v.w)} − ${fmt(v.out)}(t − ${fmt(v.stop)})`,`W(${fmt(v.time)}) = ${fmt(v.w)} − ${fmt(v.out)} × ${fmt(elapsed)} = ${fmt(v.w-v.out*elapsed)} L`,`Physical stored water = max(0, raw amount) = ${fmt(ans)} L`],concept:'This is a piecewise function: one rule before the pump stops and another rule after it stops.'}}},
+ {title:'6. Changing rate and derivative',desc:'Use a quadratic water-level function and calculate its value and instantaneous rate.',fields:[['a','Starting value a',100],['r','Linear coefficient r',8],['q','Quadratic coefficient q',0.5],['time','Time t',4]],calc:v=>{const value=v.a+v.r*v.time+v.q*v.time*v.time,der=v.r+2*v.q*v.time;return {answer:`W(${fmt(v.time)}) = ${fmt(value)}; W′(${fmt(v.time)}) = ${fmt(der)}`,steps:[`Function: W(t) = ${fmt(v.a)} + ${fmt(v.r)}t + ${fmt(v.q)}t²`,`Differentiate: W′(t) = ${fmt(v.r)} + 2(${fmt(v.q)})t`,`Simplify: W′(t) = ${fmt(v.r)} + ${fmt(2*v.q)}t`,`Water value: W(${fmt(v.time)}) = ${fmt(v.a)} + ${fmt(v.r)}(${fmt(v.time)}) + ${fmt(v.q)}(${fmt(v.time)})² = ${fmt(value)}`,`Instantaneous rate: W′(${fmt(v.time)}) = ${fmt(v.r)} + ${fmt(2*v.q)}(${fmt(v.time)}) = ${fmt(der)}`],concept:'The derivative depends on time. It is not always a constant rate.'}}},
+ {title:'7. Compare left and right limits',desc:'Check whether a simple linear function has the same limit from both sides.',fields:[['a','Starting value a',200],['r','Rate r',10],['c','Point c',5],['h','Nearby distance h',0.1]],calc:v=>{const L=v.a+v.r*(v.c-v.h),R=v.a+v.r*(v.c+v.h),at=v.a+v.r*v.c;return {answer:`Both limits approach ${fmt(at)}; continuous at c`,steps:[`Function: f(t) = ${fmt(v.a)} + ${fmt(v.r)}t`,`Left sample input = c − h = ${fmt(v.c)} − ${fmt(v.h)} = ${fmt(v.c-v.h)}`,`Left sample value = ${fmt(v.a)} + ${fmt(v.r)} × ${fmt(v.c-v.h)} = ${fmt(L)}`,`Right sample input = c + h = ${fmt(v.c)} + ${fmt(v.h)} = ${fmt(v.c+v.h)}`,`Right sample value = ${fmt(v.a)} + ${fmt(v.r)} × ${fmt(v.c+v.h)} = ${fmt(R)}`,`At c: f(${fmt(v.c)}) = ${fmt(at)}. As h becomes smaller, both sides approach ${fmt(at)}.`],concept:'For this linear function, the left-hand and right-hand limits agree and equal f(c), so the function is continuous.'}}},
+ {title:'8. Boundedness',desc:'A physical tank cannot store less than zero or more than its capacity.',fields:[['cap','Tank capacity (L)',500],['w','Starting water (L)',300],['out','Outflow (L/min)',12],['time','Time (min)',10]],calc:v=>{const raw=v.w-v.out*v.time,stored=Math.min(v.cap,Math.max(0,raw));return {answer:`Stored water = ${fmt(stored)} L`,steps:[`Starting water = ${fmt(v.w)} L`,`Net rate = −${fmt(v.out)} L/min`,`Unconstrained amount = ${fmt(v.w)} − ${fmt(v.out)} × ${fmt(v.time)} = ${fmt(raw)} L`,`Apply physical bounds: W(t) = min(${fmt(v.cap)}, max(0, ${fmt(raw)}))`,`Stored water = ${fmt(stored)} L`,`Therefore 0 ≤ ${fmt(stored)} ≤ ${fmt(v.cap)}.`],concept:'This demonstrates boundedness: the physical water amount stays between zero and tank capacity.'}}}
+];
+function renderExperiments(){
+ $('experiments').innerHTML=experimentDefs.map((ex,i)=>`<div class="card"><h3>${ex.title}</h3><p class="small">${ex.desc}</p><div class="form">${ex.fields.map(([id,label,value])=>`<div><label for="ex${i}_${id}">${label}</label><input id="ex${i}_${id}" type="number" step="any" value="${value}"></div>`).join('')}</div><div class="row"><button class="btn" data-excalc="${i}">Calculate experiment</button></div><div class="note" id="exout${i}">Change the values and press Calculate experiment.</div></div>`).join('');
+}
+function runExperiment(i){
+ const ex=experimentDefs[i],v={};for(const [id] of ex.fields){const raw=$(`ex${i}_${id}`).value.trim();v[id]=raw===''?NaN:Number(raw)}
+ if(!Object.values(v).every(Number.isFinite)){ $(`exout${i}`).textContent='Please enter a finite number in every field.';return}
+ const r=ex.calc(v);if(r.error){$(`exout${i}`).textContent=r.error;return}
+ const key=`exsteps${i}`;$(`exout${i}`).innerHTML=`<b class="success">Answer: ${r.answer}</b><p><button class="expand" data-toggle="${key}">＋ Show step-by-step calculation</button></p><div id="${key}" hidden>${r.steps.map((s,j)=>`<p><b>Step ${j+1}:</b> ${s}</p>`).join('')}<h4>Real Analysis connection</h4><p>${r.concept}</p></div>`;
+}
+$('experiments').addEventListener('click',e=>{const c=e.target.closest('[data-excalc]');if(c)runExperiment(Number(c.dataset.excalc));const t=e.target.closest('[data-toggle]');if(t){const row=$(t.dataset.toggle);row.hidden=!row.hidden;t.textContent=row.hidden?'＋ Show steps':'− Hide steps'}});
+const questions=[
+['In W(t)=W₀+rt, what does t represent?',['Tank capacity','Time','Water rate'],1,'t is the input variable representing elapsed time.'],
+['Inflow is 30 L/min and outflow is 10 L/min. What is the net rate?',['20 L/min','40 L/min','−20 L/min'],0,'Net rate = inflow − outflow = 30−10 = 20 L/min.'],
+['For W(t)=100+5t, calculate W(4).',['105 L','120 L','125 L'],1,'W(4)=100+5×4=120 L.'],
+['For W(t)=200+8t+0.5t², what is W′(t)?',['8','8+t','200+8t'],1,'Differentiate term by term: W′(t)=8+t.'],
+['A limit describes:',['Only the starting value','The value approached near an input','The tank shape'],1,'A limit studies nearby function values as the input approaches a point.'],
+['For a two-sided limit to exist:',['Only left limit exists','Left and right limits agree','Function must be zero'],1,'Both one-sided limits must exist and be equal.'],
+['Continuity at t=c requires:',['Limit exists and equals f(c)','Only right limit exists','Function is increasing'],0,'The common limit must equal the actual function value.'],
+['A tank has 400 L and loses 20 L/min. When is it empty?',['10 min','20 min','40 min'],1,'Time = 400÷20 = 20 minutes.'],
+['A 500 L tank has 480 L and gains 10 L/min. When full?',['1 min','2 min','5 min'],1,'Space = 500−480=20 L; time=20÷10=2 min.'],
+['After a pump stops, use continues at 4 L/min. What is the slope?',['+4 L/min','0 L/min','−4 L/min'],2,'No inflow and 4 L/min leaves, so net rate is −4 L/min.'],
+['A physical tank with capacity K satisfies:',['W>K','W<0','0≤W≤K'],2,'Stored water is bounded by zero and capacity.'],
+['If inflow equals outflow, net rate is:',['Zero','Positive','Negative'],0,'Equal rates cancel, so the stored amount remains constant away from boundaries.'],
+['In epsilon–delta definition, δ controls:',['Allowed input distance from c','Tank capacity','Number of people'],0,'Delta controls how close the input must be to c.'],
+['Intermediate Value Theorem requires continuity on:',['A closed interval [a,b]','Only one point','An open interval only'],0,'The function must be continuous on the whole closed interval [a,b].'],
+['A sequence converges to L when:',['Its terms approach L','All terms are equal','It has no limit'],0,'Convergence means terms become arbitrarily close to L as n increases.'],
+['For an increasing rate, the left Riemann sum is usually:',['An underestimate','An overestimate','Always exact'],0,'Left endpoint rectangles lie below an increasing rate graph.']
+];
+function renderQuiz(){
+ $('quizArea').innerHTML=questions.map((q,i)=>`<div class="quiz-q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}<div id="qexp${i}" class="small"></div></div>`).join('');
+}
+$('submitQuiz').onclick=()=>{let score=0,unanswered=0;questions.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`),ok=c&&Number(c.value)===q[2];if(!c)unanswered++;if(ok)score++;$(`qexp${i}`).innerHTML=`<span style="color:${ok?'#52d6a4':'#ffc16d'}">${ok?'Correct':c?'Correct answer: '+q[1][q[2]]:'Not answered. Correct answer: '+q[1][q[2]]}</span> — ${q[3]}`});$('quizResult').innerHTML=`<div class="note"><h3>Score: ${score}/${questions.length} (${Math.round(100*score/questions.length)}%)</h3>${unanswered?`${unanswered} question(s) were not answered.`:''}</div>`};
+$('resetQuiz').onclick=()=>{document.querySelectorAll('#quizArea input').forEach(x=>x.checked=false);questions.forEach((q,i)=>$(`qexp${i}`).textContent='');$('quizResult').textContent=''};
+const slides=[
+['Project introduction','My artifact is called Water Tank and Consumption Manager. It connects a familiar water-storage problem with Real Analysis through editable calculations, tables and graphs.'],
+['Real-life problem','Water enters a tank and people use water from it. We need to estimate how much water remains and when the tank becomes full or empty.'],
+['Mathematical model','The unconstrained model is W*(t)=W₀+(rᵢ−rₒ)t. The physical stored amount is restricted between zero and capacity.'],
+['Tank Simulator','I can change capacity, starting water, inflow, outflow, time and the number of time intervals. The artifact shows stored water, overflow, unmet demand, graph and optional working.'],
+['Functions','A function connects an input with exactly one output. In this project, time is the input and water amount is the output.'],
+['Limits and continuity','A limit is the value approached from nearby inputs. Continuity requires the left and right limits to agree and equal the actual function value.'],
+['Derivatives','A derivative is the instantaneous rate of change. At a corner, the left and right derivatives can be different.'],
+['Other Real Analysis ideas','The artifact also demonstrates boundedness, piecewise functions, sequences, the Intermediate Value Theorem, epsilon–delta limits and Riemann sums.'],
+['Household consumption','The daily model calculates household use from the number of people and daily use per person. It estimates how many days available water may last.'],
+['Riemann Sum Lab','The lab divides time into rectangles and compares left sum, right sum and exact integration for a changing rate.'],
+['Testing and technology','The artifact uses HTML, CSS, JavaScript and Chart.js. I tested filling, emptying, overflow, changing functions, limits, continuity and Riemann sums.'],
+['Conclusion','This project shows how mathematical analysis helps explain a practical problem. Students can change values and learn each calculation instead of only seeing a final answer.']
+];
+function showSlide(){$('slide').innerHTML=`<span class="tag">SLIDE ${slideIndex+1}</span><h2>${slides[slideIndex][0]}</h2><p>${slides[slideIndex][1]}</p>`;$('slideNumber').textContent=`${slideIndex+1} / ${slides.length}`}
+$('prevSlide').onclick=()=>{slideIndex=Math.max(0,slideIndex-1);showSlide()};$('nextSlide').onclick=()=>{slideIndex=Math.min(slides.length-1,slideIndex+1);showSlide()};
+renderExperiments();renderQuiz();showSlide();calculateTank();calculateFunction();calculateConsumption();calculateRiemann();
+</script>
+</body>
+</html>
